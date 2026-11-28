@@ -13,19 +13,23 @@ class NewsViewModel extends Cubit<NewsState> {
   Future<void> fetchNews({bool forceRefresh = false}) async {
     emit(const NewsLoadingState());
 
+    final cachedNews = repository.getCachedNews();
+    if (!forceRefresh && cachedNews.isNotEmpty) {
+      emit(NewsSuccessState(cachedNews));
+      return;
+    }
+
     if (!await NetworkService.hasInternetConnection()) {
+      if (cachedNews.isNotEmpty) {
+        emit(NewsSuccessState(cachedNews));
+        return;
+      }
       emit(
         const NewsErrorState(
           errorMessage: 'No internet connection',
           isNetworkError: true,
         ),
       );
-      return;
-    }
-
-    final cachedNews = repository.getCachedNews();
-    if (!forceRefresh && cachedNews.isNotEmpty) {
-      emit(NewsSuccessState(cachedNews));
       return;
     }
 

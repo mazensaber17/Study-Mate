@@ -11,7 +11,7 @@ class MaterialSelectionAction extends StatefulWidget {
   });
 
   final int selectedCount;
-  final VoidCallback onContinue;
+  final Future<void> Function() onContinue;
 
   @override
   State<MaterialSelectionAction> createState() =>
@@ -22,10 +22,14 @@ class _MaterialSelectionActionState extends State<MaterialSelectionAction> {
   bool _isTransitioning = false;
 
   Future<void> _continue() async {
-    if (_isTransitioning) return;
+    if (_isTransitioning || widget.selectedCount == 0) return;
     setState(() => _isTransitioning = true);
     await Future<void>.delayed(const Duration(milliseconds: 180));
-    if (mounted) widget.onContinue();
+    try {
+      await widget.onContinue();
+    } finally {
+      if (mounted) setState(() => _isTransitioning = false);
+    }
   }
 
   @override
@@ -51,7 +55,7 @@ class _MaterialSelectionActionState extends State<MaterialSelectionAction> {
           width: double.infinity,
           height: 52,
           child: ElevatedButton(
-            onPressed: _continue,
+            onPressed: widget.selectedCount == 0 ? null : _continue,
             style: ElevatedButton.styleFrom(
               backgroundColor: accentColor,
               foregroundColor: isDark ? AppColors.textLight : Colors.white,

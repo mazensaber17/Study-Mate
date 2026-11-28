@@ -1,7 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_styles.dart';
+import '../../../utils/assets_manager.dart';
 
 class AppBottomNavigationBar extends StatelessWidget {
   const AppBottomNavigationBar({
@@ -14,9 +17,13 @@ class AppBottomNavigationBar extends StatelessWidget {
   final ValueChanged<int>? onTap;
 
   static const _items = [
-    _NavigationItem(icon: Icons.article_outlined, label: 'News'),
-    _NavigationItem(icon: Icons.auto_awesome, label: 'Study AI'),
-    _NavigationItem(icon: Icons.settings_outlined, label: 'Settings'),
+    _NavigationItem(icon: Icons.article_outlined, labelKey: 'nav_news'),
+    _NavigationItem(icon: Icons.auto_awesome, labelKey: 'nav_study_ai'),
+    _NavigationItem(
+      svgAsset: AssetsManager.flashcardsIcon,
+      labelKey: 'nav_flashcards',
+    ),
+    _NavigationItem(icon: Icons.settings_outlined, labelKey: 'nav_settings'),
   ];
 
   @override
@@ -45,13 +52,14 @@ class AppBottomNavigationBar extends StatelessWidget {
             children: List.generate(_items.length, (index) {
               final selected = index == currentIndex;
               final item = _items[index];
+              final color = selected ? activeColor : inactiveColor;
               return Expanded(
                 child: InkWell(
                   onTap: () => onTap?.call(index),
                   child: AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 220),
                     style: AppStyles.label(
-                      color: selected ? activeColor : inactiveColor,
+                      color: color,
                       fontSize: 10,
                     ),
                     child: Column(
@@ -61,14 +69,24 @@ class AppBottomNavigationBar extends StatelessWidget {
                           scale: selected ? 1.08 : 1,
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
-                          child: Icon(
-                            item.icon,
-                            size: 22,
-                            color: selected ? activeColor : inactiveColor,
-                          ),
+                          child: item.svgAsset != null
+                              ? SvgPicture.asset(
+                                  item.svgAsset!,
+                                  width: 22,
+                                  height: 22,
+                                  colorFilter: ColorFilter.mode(
+                                    color,
+                                    BlendMode.srcIn,
+                                  ),
+                                )
+                              : Icon(
+                                  item.icon,
+                                  size: 22,
+                                  color: color,
+                                ),
                         ),
                         const SizedBox(height: 5),
-                        Text(item.label),
+                        Text(item.labelKey.tr()),
                       ],
                     ),
                   ),
@@ -83,8 +101,13 @@ class AppBottomNavigationBar extends StatelessWidget {
 }
 
 class _NavigationItem {
-  const _NavigationItem({required this.icon, required this.label});
+  const _NavigationItem({
+    this.icon,
+    this.svgAsset,
+    required this.labelKey,
+  });
 
-  final IconData icon;
-  final String label;
+  final IconData? icon;
+  final String? svgAsset;
+  final String labelKey;
 }

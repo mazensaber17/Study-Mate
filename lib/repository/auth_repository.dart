@@ -35,11 +35,10 @@ class AuthRepository {
           'email': email,
         },
       );
-
       final user = response.user;
       if (user != null) {
-        await client.from('profiles').upsert
-          ({
+        await client.from('profiles').upsert(
+          {
           'id': user.id,
           'display_name': student.fullName,
           'college_id': student.collegeId,
@@ -47,6 +46,8 @@ class AuthRepository {
           'semester': student.semester,
           'email': email,
           'college_pass': password,
+          if (student.coursesId != null) 'courses_id': student.coursesId,
+          if (student.courses != null) 'courses': student.courses,
         });
       }
 
@@ -55,6 +56,29 @@ class AuthRepository {
       throw _mapAuthException(e);
     } catch (e) {
       throw AuthException(e.toString());
+    }
+  }
+
+  /// Stores the courses chosen immediately after account creation.
+  Future<void> updateCourses({
+    required List<int> coursesId,
+    required List<String> courses,
+  }) async {
+    final user = currentUser;
+    if (user == null) {
+      throw const AuthException('Please sign in before selecting courses.');
+    }
+
+    try {
+      await client.from('profiles').upsert({
+        'id': user.id,
+        'courses_id': coursesId,
+        'courses': courses,
+      });
+    } on PostgrestException catch (error) {
+      throw AuthException(error.message);
+    } catch (error) {
+      throw AuthException(error.toString());
     }
   }
 

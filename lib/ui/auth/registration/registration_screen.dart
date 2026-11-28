@@ -31,36 +31,43 @@ class RegistrationScreen extends StatelessWidget {
           RegistrationViewModel(RegistrationRepository(ApiManager())),
       child: Scaffold(
         backgroundColor: bgColor,
-        body: SafeArea(
-          child: ResponsiveContent(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Brand Header with StudyMate mark + options
-                const BrandHeader(),
-                const SizedBox(height: 32),
+        body: SizedBox.expand(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeInOutCubic,
+            color: bgColor,
+            child: SafeArea(
+              child: ResponsiveContent(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Top Brand Header with StudyMate mark + options
+                    const BrandHeader(),
+                    const SizedBox(height: 32),
 
-                // Heading
-                Text(
-                  AppStrings.joinCampus.tr(),
-                  style: AppStyles.heading(color: titleColor, fontSize: 26),
+                    // Heading
+                    Text(
+                      AppStrings.joinCampus.tr(),
+                      style: AppStyles.heading(color: titleColor, fontSize: 26),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Subtitle
+                    Text(
+                      AppStrings.registerSubtitle.tr(),
+                      style: AppStyles.subtitle(
+                        color: subtitleColor,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+
+                    // Registration Form
+                    const AuthForm(),
+                    const SizedBox(height: 24),
+                  ],
                 ),
-                const SizedBox(height: 8),
-
-                // Subtitle
-                Text(
-                  AppStrings.registerSubtitle.tr(),
-                  style: AppStyles.subtitle(
-                    color: subtitleColor,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Registration Form
-                const AuthForm(),
-                const SizedBox(height: 24),
-              ],
+              ),
             ),
           ),
         ),

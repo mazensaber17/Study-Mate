@@ -20,15 +20,35 @@ class NewsRepository {
     }
 
     final body = response.data;
-    if (body is! Map<String, dynamic> || body['items'] is! List) {
+    final items = _newsItems(body);
+    if (items == null) {
       throw const FormatException('Invalid news response format');
     }
 
-    final news = (body['items'] as List)
+    final news = items
         .whereType<Map>()
         .map((item) => NewsModel.fromJson(Map<String, dynamic>.from(item)))
         .toList();
     await AppLocalStorage.saveNews(news);
     return news;
+  }
+
+  /// Supports the response envelopes used by the feed service and its
+  /// development mock (`items`, `data`, `articles`, or a direct list).
+  List? _newsItems(dynamic body) {
+    if (body is List) return body;
+    if (body is! Map) return null;
+
+    final map = Map<String, dynamic>.from(body);
+    for (final key in const ['items', 'data', 'articles', 'news']) {
+      final value = map[key];
+      if (value is List) return value;
+      if (value is Map) {
+        final nested = Map<String, dynamic>.from(value);
+        final nestedItems = nested['items'] ?? nested['articles'];
+        if (nestedItems is List) return nestedItems;
+      }
+    }
+    return null;
   }
 }

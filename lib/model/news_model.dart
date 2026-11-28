@@ -8,12 +8,22 @@ class NewsModel {
   });
 
   factory NewsModel.fromJson(Map<String, dynamic> json) {
+    String stringValue(List<String> keys) {
+      for (final key in keys) {
+        final value = json[key];
+        if (value != null) return value.toString();
+      }
+      return '';
+    }
+
     return NewsModel(
-      id: json['id'] as String? ?? '',
-      title: json['title'] as String? ?? '',
-      snippet: json['snippet'] as String? ?? '',
-      url: json['url'] as String? ?? '',
-      publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
+      id: stringValue(const ['id', '_id', 'guid']),
+      title: stringValue(const ['title', 'headline', 'name']),
+      snippet: stringValue(const ['snippet', 'description', 'summary', 'content']),
+      url: stringValue(const ['url', 'link']),
+      publishedAt: DateTime.tryParse(
+        stringValue(const ['published_at', 'publishedAt', 'pubDate', 'date']),
+      ),
     );
   }
 

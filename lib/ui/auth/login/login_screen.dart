@@ -28,36 +28,43 @@ class LoginScreen extends StatelessWidget {
       create: (_) => LoginViewModel(),
       child: Scaffold(
         backgroundColor: bgColor,
-        body: SafeArea(
-          child: ResponsiveContent(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Top Brand Header with StudyMate mark + options
-                const BrandHeader(),
-                const SizedBox(height: 36),
+        body: SizedBox.expand(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeInOutCubic,
+            color: bgColor,
+            child: SafeArea(
+              child: ResponsiveContent(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Top Brand Header with StudyMate mark + options
+                    const BrandHeader(),
+                    const SizedBox(height: 36),
 
-                // Heading
-                Text(
-                  AppStrings.signIn.tr(),
-                  style: AppStyles.heading(color: titleColor, fontSize: 26),
+                    // Heading
+                    Text(
+                      AppStrings.signIn.tr(),
+                      style: AppStyles.heading(color: titleColor, fontSize: 26),
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Subtitle
+                    Text(
+                      AppStrings.signInSubtitle.tr(),
+                      style: AppStyles.subtitle(
+                        color: subtitleColor,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // Login Form
+                    const LoginForm(),
+                    const SizedBox(height: 24),
+                  ],
                 ),
-                const SizedBox(height: 8),
-
-                // Subtitle
-                Text(
-                  AppStrings.signInSubtitle.tr(),
-                  style: AppStyles.subtitle(
-                    color: subtitleColor,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                // Login Form
-                const LoginForm(),
-                const SizedBox(height: 24),
-              ],
+              ),
             ),
           ),
         ),

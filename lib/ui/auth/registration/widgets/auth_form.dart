@@ -260,7 +260,7 @@ class _AuthFormState extends State<AuthForm> {
                     Navigator.of(context).pushReplacementNamed(
                       state.requiresEmailConfirmation
                           ? AppRoutes.login
-                          : AppRoutes.home,
+                          : AppRoutes.materialSelection,
                     );
                   } else if (state is RegistrationErrorState) {
                     if (state.isNetworkError) {

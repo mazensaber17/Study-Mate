@@ -12,7 +12,7 @@ class MaterialSelectionSlide extends StatefulWidget {
     super.key,
   });
 
-  final VoidCallback onContinue;
+  final Future<void> Function(List<StudyMaterial> selected) onContinue;
   final bool isActive;
 
   @override
@@ -65,6 +65,12 @@ class _MaterialSelectionSlideState extends State<MaterialSelectionSlide>
     });
   }
 
+  /// Passes the selected courses to the feature screen for persistence.
+  Future<void> _onContinue() async {
+    final selected = StudyMaterial.byIds(_selectedMaterialIds);
+    await widget.onContinue(selected);
+  }
+
   @override
   Widget build(BuildContext context) {
     final pageAnimation = CurvedAnimation(
@@ -108,7 +114,7 @@ class _MaterialSelectionSlideState extends State<MaterialSelectionSlide>
               ),
               child: MaterialSelectionAction(
                 selectedCount: _selectedMaterialIds.length,
-                onContinue: widget.onContinue,
+                onContinue: _onContinue,
               ),
             ),
           ),

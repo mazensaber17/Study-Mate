@@ -5,5 +5,9 @@ class EndPoints {
   static const String refresh = '$general/refresh';
   static const String personalized = '$general/personalized';
 
-  // Backend paths will be added when the API contract is available.
+  // Flashcards & lecture sessions
+  static const String sessions = '/sessions';
+  static String sessionById(String id) => '$sessions/$id';
+  static String sessionSectionize(String id) => '$sessions/$id/sectionize';
+  static String sessionFlashcards(String id) => '$sessions/$id/flashcards';
 }

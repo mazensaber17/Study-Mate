@@ -1,6 +1,10 @@
 class StudyMaterial {
-  const StudyMaterial({required this.id, required this.name});
+  const StudyMaterial({
+    required this.id,
+    required this.name,
+  });
 
+  /// Numeric identifier written to `profiles.courses_id`.
   final int id;
   final String name;
 
@@ -13,4 +17,9 @@ class StudyMaterial {
     StudyMaterial(id: 5, name: 'Mobile App Development'),
     StudyMaterial(id: 6, name: 'Machine Learning'),
   ];
+
+  /// Returns materials matching the given [ids].
+  static List<StudyMaterial> byIds(Set<int> ids) {
+    return available.where((m) => ids.contains(m.id)).toList();
+  }
 }

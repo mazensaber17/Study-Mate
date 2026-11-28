@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../shared/widgets/app_bottom_navigation_bar.dart';
 import '../shared/widgets/animated_tab_view.dart';
 import 'chat_ai/chat_ai_screen.dart';
+import 'flashcards/flashcards_screen.dart';
 import 'news/news_screen.dart';
 import 'settings/settings_screen.dart';
 
@@ -19,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late final List<Widget> _pages = const [
     NewsScreen(embedded: true),
     ChatAiScreen(),
+    FlashcardsScreen(embedded: true),
     SettingsScreen(),
   ];
 

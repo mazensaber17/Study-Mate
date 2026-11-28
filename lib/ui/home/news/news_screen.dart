@@ -67,6 +67,9 @@ class _NewsContent extends StatelessWidget {
                     );
                   }
                   if (state is NewsSuccessState) {
+                    if (state.news.isEmpty) {
+                      return const EmptyState(message: 'No news available');
+                    }
                     return _NewsList(
                       news: state.news,
                       onRefresh: () => context

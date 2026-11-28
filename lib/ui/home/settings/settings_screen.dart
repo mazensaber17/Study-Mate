@@ -41,7 +41,9 @@ class _SettingsContent extends StatelessWidget {
         : AppColors.backgroundLight;
     final student = AppLocalStorage.savedStudent;
 
-    return ColoredBox(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeInOutCubic,
       color: background,
       child: SafeArea(
         child: ListView(
@@ -101,7 +103,9 @@ class _SettingsContent extends StatelessWidget {
                           ? Icons.dark_mode_rounded
                           : Icons.light_mode_rounded,
                       value: isDark,
-                      onChanged: ThemeController.instance.setDarkMode,
+                      onChanged: (value) {
+                        ThemeController.instance.setDarkMode(value);
+                      },
                     ),
                     const SizedBox(height: 12),
                     SettingsOptionTile(

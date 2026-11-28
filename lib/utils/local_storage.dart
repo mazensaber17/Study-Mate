@@ -14,6 +14,8 @@ class AppLocalStorage {
   static const _isDarkModeKey = 'is_dark_mode';
   static const _newsKey = 'cached_news';
   static const _notificationsEnabledKey = 'notifications_enabled';
+  static const _selectedCoursesIdKey = 'selected_courses_id';
+  static const _selectedCoursesKey = 'selected_courses';
 
   static late Box<dynamic> _box;
 
@@ -75,5 +77,36 @@ class AppLocalStorage {
         .whereType<Map>()
         .map((item) => NewsModel.fromJson(Map<String, dynamic>.from(item)))
         .toList();
+  }
+
+  // ── Selected Courses ──────────────────────────────────────────────────
+
+  /// Persists the selected course identifiers chosen during onboarding.
+  static Future<void> saveSelectedCourses({
+    required List<int> coursesId,
+    required List<String> courses,
+  }) async {
+    await _box.put(_selectedCoursesIdKey, coursesId);
+    await _box.put(_selectedCoursesKey, courses);
+  }
+
+  /// Numeric course identifiers saved during onboarding.
+  static List<int>? get selectedCoursesId {
+    final raw = _box.get(_selectedCoursesIdKey);
+    if (raw is! List) return null;
+    return raw.whereType<num>().map((id) => id.toInt()).toList();
+  }
+
+  /// Human-readable course names saved during onboarding.
+  static List<String>? get selectedCourses {
+    final raw = _box.get(_selectedCoursesKey);
+    if (raw is! List) return null;
+    return raw.cast<String>();
+  }
+
+  /// Clears the temporary onboarding course selection after registration.
+  static Future<void> clearSelectedCourses() async {
+    await _box.delete(_selectedCoursesIdKey);
+    await _box.delete(_selectedCoursesKey);
   }
 }

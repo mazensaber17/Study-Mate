@@ -24,4 +24,19 @@ class AppColors {
   static const Color splashDarkBackground = Color(0xFF121316);
   static const Color splashMarkBackground = Color(0xFF0B0C10);
   static const Color error = Color(0xFFE53935);
+
+  // Flashcard semantic tokens
+  static const Color flashcardQuestionSurfaceDark = Color(0xFF343052);
+  static const Color flashcardQuestionBorderDark = Color(0xFF6F65B8);
+  static const Color flashcardQuestionTextDark = Color(0xFFE8E0FF);
+  static const Color flashcardAnswerSurfaceDark = Color(0xFF173E38);
+  static const Color flashcardAnswerBorderDark = Color(0xFF397761);
+  static const Color flashcardAnswerTextDark = Color(0xFFBCF2DB);
+
+  static const Color flashcardQuestionSurfaceLight = Color(0xFFE8E3FF);
+  static const Color flashcardQuestionBorderLight = Color(0xFFC8BDF4);
+  static const Color flashcardQuestionTextLight = Color(0xFF46377A);
+  static const Color flashcardAnswerSurfaceLight = Color(0xFFDDF4E9);
+  static const Color flashcardAnswerBorderLight = Color(0xFF99D8BD);
+  static const Color flashcardAnswerTextLight = Color(0xFF1C5B47);
 }

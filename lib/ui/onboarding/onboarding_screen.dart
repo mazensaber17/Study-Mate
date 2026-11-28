@@ -33,7 +33,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _onNext() {
-    if (_currentPage < _items.length) {
+    if (_currentPage < _items.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeInOutCubic,
@@ -52,9 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final bool isLastPage = _currentPage == _items.length;
-    final bool isMaterialSelectionPage =
-        _currentPage == OnboardingPageView.materialSelectionPage;
+    final bool isLastPage = _currentPage == _items.length - 1;
 
     final Color backgroundColor = isDark
         ? AppColors.backgroundDark
@@ -72,9 +70,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   height: constraints.maxHeight,
                   child: Column(
                     children: [
-                      // Header with logo and Skip button
+                      // Header with logo and theme/language controls
                       OnboardingHeader(
-                        onSkip: _finishOnboarding,
                         isLastPage: isLastPage,
                       ),
 
@@ -85,17 +82,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           currentPage: _currentPage,
                           onPageChanged: (index) =>
                               setState(() => _currentPage = index),
-                          onFinish: _finishOnboarding,
                         ),
                       ),
 
-                      if (!isMaterialSelectionPage)
-                        OnboardingBottomControls(
-                          controller: _pageController,
-                          pageCount: _items.length + 1,
-                          isLastPage: isLastPage,
-                          onNext: _onNext,
-                        ),
+                      OnboardingBottomControls(
+                        controller: _pageController,
+                        pageCount: _items.length,
+                        isLastPage: isLastPage,
+                        onNext: _onNext,
+                      ),
                     ],
                   ),
                 ),

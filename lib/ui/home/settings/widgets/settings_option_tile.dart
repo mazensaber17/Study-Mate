@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../utils/app_colors.dart';
 import '../../../../utils/app_styles.dart';
 
-class SettingsOptionTile extends StatelessWidget {
+class SettingsOptionTile extends StatefulWidget {
   const SettingsOptionTile({
     required this.title,
     required this.subtitle,
@@ -20,6 +20,37 @@ class SettingsOptionTile extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   @override
+  State<SettingsOptionTile> createState() => _SettingsOptionTileState();
+}
+
+class _SettingsOptionTileState extends State<SettingsOptionTile> {
+  late bool _displayValue;
+
+  @override
+  void initState() {
+    super.initState();
+    _displayValue = widget.value ?? false;
+  }
+
+  @override
+  void didUpdateWidget(covariant SettingsOptionTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newValue = widget.value;
+    if (newValue != null && newValue != _displayValue) {
+      _displayValue = newValue;
+    }
+  }
+
+  Future<void> _handleChange(bool nextValue) async {
+    if (widget.onChanged == null || nextValue == _displayValue) return;
+
+    // Let the Material switch finish moving before a theme/locale rebuild.
+    setState(() => _displayValue = nextValue);
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    if (mounted) widget.onChanged!(nextValue);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? AppColors.textDark : AppColors.textLight;
@@ -27,7 +58,9 @@ class SettingsOptionTile extends StatelessWidget {
         ? AppColors.secondaryTextDark
         : AppColors.secondaryTextLight;
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeInOutCubic,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isDark ? AppColors.surfaceDark : AppColors.cardLight,
@@ -38,14 +71,14 @@ class SettingsOptionTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, color: secondaryColor, size: 20),
+          Icon(widget.icon, color: secondaryColor, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  widget.title,
                   style: AppStyles.bodyText(
                     color: textColor,
                     fontSize: 14,
@@ -53,7 +86,7 @@ class SettingsOptionTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  subtitle,
+                  widget.subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: AppStyles.bodyText(color: secondaryColor, fontSize: 11),
@@ -61,14 +94,16 @@ class SettingsOptionTile extends StatelessWidget {
               ],
             ),
           ),
-          if (value != null)
-            Switch(
-              value: value!,
-              onChanged: onChanged,
-              activeThumbColor: Colors.white,
-              activeTrackColor: isDark
-                  ? AppColors.primaryDark
-                  : AppColors.primaryLight,
+          if (widget.value != null)
+            RepaintBoundary(
+              child: Switch(
+                value: _displayValue,
+                onChanged: _handleChange,
+                activeThumbColor: Colors.white,
+                activeTrackColor: isDark
+                    ? AppColors.primaryDark
+                    : AppColors.primaryLight,
+              ),
             ),
         ],
       ),

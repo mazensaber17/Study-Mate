@@ -7,6 +7,8 @@ class StudentModel {
     this.semester,
     this.department,
     this.password,
+    this.coursesId,
+    this.courses,
   });
 
   final String? fullName;
@@ -17,6 +19,12 @@ class StudentModel {
   final String? department;
   final String? password;
 
+  /// Numeric course identifiers stored by Supabase as bigint values.
+  final List<int>? coursesId;
+
+  /// List of human-readable course names.
+  final List<String>? courses;
+
   Map<String, dynamic> toJson() {
     return {
       'full_name': fullName,
@@ -25,6 +33,8 @@ class StudentModel {
       'university_email': universityEmail,
       'semester': semester,
       'department': department,
+      if (coursesId != null) 'courses_id': coursesId,
+      if (courses != null) 'courses': courses,
     };
   }
 
@@ -36,6 +46,38 @@ class StudentModel {
       universityEmail: (json['university_email'] ?? json['email']) as String?,
       semester: json['semester'] as String?,
       department: (json['department'] ?? json['major']) as String?,
+      coursesId: (json['courses_id'] as List<dynamic>?)
+          ?.whereType<num>()
+          .map((e) => e.toInt())
+          .toList(),
+      courses: (json['courses'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+    );
+  }
+
+  /// Returns a new [StudentModel] with the given fields replaced.
+  StudentModel copyWith({
+    String? fullName,
+    String? collegeId,
+    String? year,
+    String? universityEmail,
+    String? semester,
+    String? department,
+    String? password,
+    List<int>? coursesId,
+    List<String>? courses,
+  }) {
+    return StudentModel(
+      fullName: fullName ?? this.fullName,
+      collegeId: collegeId ?? this.collegeId,
+      year: year ?? this.year,
+      universityEmail: universityEmail ?? this.universityEmail,
+      semester: semester ?? this.semester,
+      department: department ?? this.department,
+      password: password ?? this.password,
+      coursesId: coursesId ?? this.coursesId,
+      courses: courses ?? this.courses,
     );
   }
 }

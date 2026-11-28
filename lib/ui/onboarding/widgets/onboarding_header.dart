@@ -4,17 +4,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../utils/app_colors.dart';
-import '../../../utils/app_strings.dart';
 import '../../../utils/assets_manager.dart';
+import '../../../utils/theme_controller.dart';
 
 class OnboardingHeader extends StatelessWidget {
   const OnboardingHeader({
     super.key,
-    required this.onSkip,
     required this.isLastPage,
   });
 
-  final VoidCallback onSkip;
   final bool isLastPage;
 
   @override
@@ -22,7 +20,7 @@ class OnboardingHeader extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
 
     final Color textColor = isDark ? AppColors.textDark : AppColors.textLight;
-    final Color skipColor =
+    final Color iconColor =
         isDark ? AppColors.secondaryTextDark : AppColors.secondaryTextLight;
 
     return Padding(
@@ -67,34 +65,70 @@ class OnboardingHeader extends StatelessWidget {
             ],
           ),
 
-          // Skip action
+          // Theme & Language controls
           AnimatedOpacity(
             opacity: isLastPage ? 0.0 : 1.0,
             duration: const Duration(milliseconds: 250),
             child: IgnorePointer(
               ignoring: isLastPage,
-              child: TextButton(
-                onPressed: onSkip,
-                style: TextButton.styleFrom(
-                  foregroundColor: skipColor,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Language toggle
+                  _HeaderIconButton(
+                    icon: Icons.language_rounded,
+                    color: iconColor,
+                    onTap: () {
+                      final nextLocale = context.locale.languageCode == 'ar'
+                          ? const Locale('en')
+                          : const Locale('ar');
+                      context.setLocale(nextLocale);
+                    },
                   ),
-                ),
-                child: Text(
-                  AppStrings.skip.tr(),
-                  style: GoogleFonts.spaceGrotesk(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: skipColor,
+                  const SizedBox(width: 4),
+                  // Theme toggle
+                  _HeaderIconButton(
+                    icon: isDark
+                        ? Icons.light_mode_rounded
+                        : Icons.dark_mode_rounded,
+                    color: iconColor,
+                    onTap: () {
+                      ThemeController.instance.setDarkMode(!isDark);
+                    },
                   ),
-                ),
+                ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Compact icon button used in the onboarding header.
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Icon(icon, size: 20, color: color),
+        ),
       ),
     );
   }

@@ -2,154 +2,33 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:graduation_project/utils/app_colors.dart';
-import 'package:graduation_project/utils/assets_manager.dart';
-import 'package:graduation_project/utils/theme_controller.dart';
 
+import '../../../../utils/app_colors.dart';
+import '../../../../utils/assets_manager.dart';
+import '../../../../utils/theme_controller.dart';
+
+/// Shared authentication header with direct language and theme controls.
 class BrandHeader extends StatelessWidget {
-  const BrandHeader({super.key, this.onOptionsPressed});
-
-  final VoidCallback? onOptionsPressed;
-
-  void _showQuickSettings(BuildContext context) {
-    if (onOptionsPressed != null) {
-      onOptionsPressed!();
-      return;
-    }
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isArabic = context.locale.languageCode == 'ar';
-
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return AnimatedBuilder(
-          animation: ThemeController.instance,
-          builder: (context, child) {
-            final sheetIsDark = Theme.of(context).brightness == Brightness.dark;
-            return Material(
-              color: sheetIsDark
-                  ? AppColors.surfaceDark
-                  : AppColors.surfaceLight,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 20,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: sheetIsDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 18),
-                      ListTile(
-                        leading: Icon(
-                          Icons.language_rounded,
-                          color: sheetIsDark
-                              ? AppColors.primaryDark
-                              : AppColors.primaryLight,
-                        ),
-                        title: Text(
-                          isArabic ? 'English' : 'العربية',
-                          style: TextStyle(
-                            color: sheetIsDark
-                                ? AppColors.textDark
-                                : AppColors.textLight,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          isArabic
-                              ? 'Switch to English'
-                              : 'التحويل إلى اللغة العربية',
-                          style: TextStyle(
-                            color: sheetIsDark
-                                ? AppColors.secondaryTextDark
-                                : AppColors.secondaryTextLight,
-                            fontSize: 12,
-                          ),
-                        ),
-                        onTap: () async {
-                          Navigator.pop(ctx);
-                          if (isArabic) {
-                            await context.setLocale(const Locale('en'));
-                          } else {
-                            await context.setLocale(const Locale('ar'));
-                          }
-                        },
-                      ),
-                      SwitchListTile(
-                        secondary: Icon(
-                          sheetIsDark
-                              ? Icons.dark_mode_rounded
-                              : Icons.light_mode_rounded,
-                          color: sheetIsDark
-                              ? AppColors.primaryDark
-                              : AppColors.primaryLight,
-                        ),
-                        title: Text(
-                          sheetIsDark ? 'Dark mode' : 'Light mode',
-                          style: TextStyle(
-                            color: sheetIsDark
-                                ? AppColors.textDark
-                                : AppColors.textLight,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          'Switch app theme',
-                          style: TextStyle(
-                            color: sheetIsDark
-                                ? AppColors.secondaryTextDark
-                                : AppColors.secondaryTextLight,
-                            fontSize: 12,
-                          ),
-                        ),
-                        value: sheetIsDark,
-                        onChanged: ThemeController.instance.setDarkMode,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
+  const BrandHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color textColor = isDark ? AppColors.textDark : AppColors.textLight;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final textColor = isDark ? AppColors.textDark : AppColors.textLight;
+    final iconColor = isDark
+        ? AppColors.secondaryTextDark
+        : AppColors.secondaryTextLight;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Brand logo & name
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 34,
               height: 34,
+              padding: const EdgeInsets.all(6.5),
               decoration: BoxDecoration(
                 color: isDark
                     ? AppColors.splashMarkBackground
@@ -157,14 +36,9 @@ class BrandHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                  width: 1,
                 ),
               ),
-              padding: const EdgeInsets.all(6.5),
-              child: SvgPicture.asset(
-                AssetsManager.studyMateMark,
-                fit: BoxFit.contain,
-              ),
+              child: SvgPicture.asset(AssetsManager.studyMateMark),
             ),
             const SizedBox(width: 9),
             Text(
@@ -179,44 +53,66 @@ class BrandHeader extends StatelessWidget {
             ),
           ],
         ),
-
-        // Three dots action pill
-        InkWell(
-          onTap: () => _showQuickSettings(context),
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.surfaceDark : AppColors.raisedLight,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: isDark ? AppColors.borderDark : AppColors.borderLight,
-                width: 1,
-              ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _HeaderIconButton(
+              tooltip: 'Change language',
+              icon: Icons.language_rounded,
+              color: iconColor,
+              onTap: () {
+                final nextLocale = context.locale.languageCode == 'ar'
+                    ? const Locale('en')
+                    : const Locale('ar');
+                context.setLocale(nextLocale);
+              },
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _dot(isDark),
-                const SizedBox(width: 3.5),
-                _dot(isDark),
-                const SizedBox(width: 3.5),
-                _dot(isDark),
-              ],
+            const SizedBox(width: 4),
+            _HeaderIconButton(
+              tooltip: isDark ? 'Use light theme' : 'Use dark theme',
+              icon: isDark
+                  ? Icons.light_mode_rounded
+                  : Icons.dark_mode_rounded,
+              color: iconColor,
+              onTap: () => ThemeController.instance.setDarkMode(!isDark),
             ),
-          ),
+          ],
         ),
       ],
     );
   }
+}
 
-  Widget _dot(bool isDark) {
-    return Container(
-      width: 4,
-      height: 4,
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.textDark : AppColors.textLight,
-        shape: BoxShape.circle,
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.tooltip,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: Icon(icon, key: ValueKey(icon), size: 20, color: color),
+            ),
+          ),
+        ),
       ),
     );
   }
