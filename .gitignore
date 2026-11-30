@@ -50,8 +50,7 @@ app.*.map.json
 # Ignore Backend folder
 /Backend/
 
-studyMate-investigation.md
-
-StudyMate-Arabic-PowerPoint-Report-2026-11-28.md
-
-flashcard-investigation.md
+studyMate-investigation*
+StudyMate-Arabic-PowerPoint-Report-2026-11-28*
+flashcard-investigation*
+copilot-changes-backup*
