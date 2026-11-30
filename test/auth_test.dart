@@ -1,10 +1,19 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:graduation_project/api/api_manager.dart';
 import 'package:graduation_project/model/student_model.dart';
+import 'package:graduation_project/repository/registration_repository.dart';
 import 'package:graduation_project/ui/app_routes.dart';
+import 'package:graduation_project/ui/auth/login/cubit/login_states.dart';
+import 'package:graduation_project/ui/auth/login/cubit/login_view_model.dart';
 import 'package:graduation_project/ui/auth/login/login_screen.dart';
+import 'package:graduation_project/ui/auth/login/widgets/login_form.dart';
+import 'package:graduation_project/ui/auth/registration/cubit/registration_states.dart';
+import 'package:graduation_project/ui/auth/registration/cubit/registration_view_model.dart';
 import 'package:graduation_project/ui/auth/registration/registration_screen.dart';
+import 'package:graduation_project/ui/auth/registration/widgets/auth_form.dart';
 import 'package:graduation_project/utils/app_config.dart';
 import 'package:graduation_project/utils/app_validator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -88,8 +97,14 @@ Widget createAuthTestApp(Widget home) {
           locale: context.locale,
           home: home,
           routes: {
-            AppRoutes.login: (_) => const LoginScreen(),
-            AppRoutes.registration: (_) => const RegistrationScreen(),
+          AppRoutes.login: (_) => const LoginScreen(),
+          AppRoutes.registration: (_) => const RegistrationScreen(),
+          AppRoutes.home: (_) => const Scaffold(
+            body: Text('Authenticated home'),
+          ),
+          AppRoutes.materialSelection: (_) => const Scaffold(
+            body: Text('Choose materials'),
+          ),
           },
         );
       },
@@ -208,6 +223,50 @@ void main() {
 
       expect(find.text('This field is required'), findsNWidgets(2));
     });
+
+    testWidgets('successful sign in navigates without a success dialog', (
+      tester,
+    ) async {
+      final viewModel = LoginViewModel();
+      await tester.pumpWidget(
+        createAuthTestApp(
+          BlocProvider.value(
+            value: viewModel,
+            child: const Scaffold(body: LoginForm()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      viewModel.emit(const LoginSuccessState());
+      viewModel.emit(const LoginSuccessState());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Authenticated home'), findsOneWidget);
+      expect(find.text('OK'), findsNothing);
+      expect(find.text('Signed in successfully!'), findsNothing);
+      await viewModel.close();
+    });
+
+    testWidgets('failed sign in still displays its error', (tester) async {
+      final viewModel = LoginViewModel();
+      await tester.pumpWidget(
+        createAuthTestApp(
+          BlocProvider.value(
+            value: viewModel,
+            child: const Scaffold(body: LoginForm()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      viewModel.emit(const LoginErrorState(errorMessage: 'Sign-in failed'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign-in failed'), findsOneWidget);
+      expect(find.text('OK'), findsOneWidget);
+      await viewModel.close();
+    });
   });
 
   group('RegistrationScreen Widget Tests', () {
@@ -241,5 +300,105 @@ void main() {
 
       expect(find.text('This field is required'), findsWidgets);
     });
+
+    testWidgets('successful sign up navigates without a success dialog', (
+      tester,
+    ) async {
+      final viewModel = RegistrationViewModel(
+        RegistrationRepository(ApiManager()),
+      );
+      await tester.pumpWidget(
+        createAuthTestApp(
+          BlocProvider.value(
+            value: viewModel,
+            child: const Scaffold(
+              body: SingleChildScrollView(child: AuthForm()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      viewModel.emit(
+        RegistrationSuccessState(
+          user: _testUser,
+          session: Session(
+            accessToken: 'test-token',
+            tokenType: 'bearer',
+            user: _testUser,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Choose materials'), findsOneWidget);
+      expect(find.text('OK'), findsNothing);
+      expect(find.text('Account created successfully!'), findsNothing);
+      await viewModel.close();
+    });
+
+    testWidgets('sign up requiring email confirmation returns to sign in', (
+      tester,
+    ) async {
+      final viewModel = RegistrationViewModel(
+        RegistrationRepository(ApiManager()),
+      );
+      await tester.pumpWidget(
+        createAuthTestApp(
+          BlocProvider.value(
+            value: viewModel,
+            child: const Scaffold(
+              body: SingleChildScrollView(child: AuthForm()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      viewModel.emit(RegistrationSuccessState(user: _testUser));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in'), findsWidgets);
+      expect(find.text('OK'), findsNothing);
+      expect(
+        find.text('Account created. Check your email to confirm it, then sign in.'),
+        findsOneWidget,
+      );
+      await viewModel.close();
+    });
+
+    testWidgets('failed sign up still displays its error', (tester) async {
+      final viewModel = RegistrationViewModel(
+        RegistrationRepository(ApiManager()),
+      );
+      await tester.pumpWidget(
+        createAuthTestApp(
+          BlocProvider.value(
+            value: viewModel,
+            child: const Scaffold(
+              body: SingleChildScrollView(child: AuthForm()),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      viewModel.emit(
+        const RegistrationErrorState(errorMessage: 'Sign-up failed'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign-up failed'), findsOneWidget);
+      expect(find.text('OK'), findsOneWidget);
+      await viewModel.close();
+    });
   });
 }
+
+const _testUser = User(
+  id: 'test-user',
+  appMetadata: {},
+  userMetadata: null,
+  aud: 'authenticated',
+  createdAt: '2026-01-01T00:00:00Z',
+);

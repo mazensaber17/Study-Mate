@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide MultipartFile;
 
 import '../api/api_manager.dart';
@@ -24,6 +25,10 @@ class FlashcardsRepository {
   Map<String, dynamic> _authHeaders() {
     final token = _resolveAccessToken();
     if (token == null || token.isEmpty) {
+      debugPrint(
+        '[StudyMate][WARN] operation=authenticated_request '
+        'category=missing_access_token status=401',
+      );
       throw const FlashcardsApiException(
         'Please sign in to upload lectures and generate flashcards.',
         statusCode: 401,
@@ -53,7 +58,11 @@ class FlashcardsRepository {
       endPoint: EndPoints.sessions,
       headers: _authHeaders(),
     );
-    _throwIfFailed(response, fallback: 'Could not load lecture sessions.');
+    _throwIfFailed(
+      response,
+      operation: 'list_lecture_sessions',
+      fallback: 'Could not load lecture sessions.',
+    );
 
     final data = response.data;
     if (data is! List) return const [];
@@ -67,12 +76,20 @@ class FlashcardsRepository {
         .toList();
   }
 
-  Future<LectureSessionDetails> getSessionDetails(String sessionId) async {
+  Future<LectureSessionDetails> getSessionDetails(
+    String sessionId, {
+    CancelToken? cancelToken,
+  }) async {
     final response = await _apiManager.getData(
       endPoint: EndPoints.sessionById(sessionId),
       headers: _authHeaders(),
+      cancelToken: cancelToken,
     );
-    _throwIfFailed(response, fallback: 'Could not load the lecture session.');
+    _throwIfFailed(
+      response,
+      operation: 'load_lecture_session',
+      fallback: 'Could not load the lecture session.',
+    );
 
     final data = response.data;
     if (data is! Map) {
@@ -115,7 +132,11 @@ class FlashcardsRepository {
       headers: _authHeaders(),
       body: formData,
     );
-    _throwIfFailed(response, fallback: 'Upload failed. Please try again.');
+    _throwIfFailed(
+      response,
+      operation: 'upload_lecture',
+      fallback: 'Upload failed. Please try again.',
+    );
 
     return LectureSessionModel.fromJson(
       Map<String, dynamic>.from(response.data as Map),
@@ -127,9 +148,18 @@ class FlashcardsRepository {
       endPoint: EndPoints.sessionSectionize(sessionId),
       headers: _authHeaders(),
     );
-    _throwIfFailed(response, fallback: 'Could not start sectionizing.');
+    _throwIfFailed(
+      response,
+      operation: 'start_sectionizing',
+      fallback: 'Could not start sectionizing.',
+    );
 
     final data = Map<String, dynamic>.from(response.data as Map);
+    debugPrint(
+      '[StudyMate][INFO] operation=start_sectionizing '
+      'requestId=${response.headers.value('x-request-id') ?? 'unavailable'} '
+      'sessionId=${(data['session'] as Map)['id']}',
+    );
     return LectureSessionModel.fromJson(
       Map<String, dynamic>.from(data['session'] as Map),
     );
@@ -138,18 +168,26 @@ class FlashcardsRepository {
   Future<LectureSessionModel> startGenerateFlashcards(
     String sessionId, {
     String language = 'auto',
+    CancelToken? cancelToken,
   }) async {
     final response = await _apiManager.postData(
       endPoint: EndPoints.sessionFlashcards(sessionId),
       headers: _authHeaders(),
       body: {'language': language},
+      cancelToken: cancelToken,
     );
     _throwIfFailed(
       response,
+      operation: 'start_flashcard_generation',
       fallback: 'Could not start flashcard generation.',
     );
 
     final data = Map<String, dynamic>.from(response.data as Map);
+    debugPrint(
+      '[StudyMate][INFO] operation=start_flashcard_generation '
+      'requestId=${response.headers.value('x-request-id') ?? 'unavailable'} '
+      'sessionId=${(data['session'] as Map)['id']}',
+    );
     return LectureSessionModel.fromJson(
       Map<String, dynamic>.from(data['session'] as Map),
     );
@@ -160,7 +198,11 @@ class FlashcardsRepository {
       endPoint: EndPoints.sessionById(sessionId),
       headers: _authHeaders(),
     );
-    _throwIfFailed(response, fallback: 'Could not delete the lecture session.');
+    _throwIfFailed(
+      response,
+      operation: 'delete_lecture_session',
+      fallback: 'Could not delete the lecture session.',
+    );
   }
 
   DioMediaType _mediaTypeForFileName(String fileName) {
@@ -174,15 +216,63 @@ class FlashcardsRepository {
     return DioMediaType('application', 'pdf');
   }
 
-  void _throwIfFailed(Response response, {required String fallback}) {
+  void _throwIfFailed(
+    Response response, {
+    required String operation,
+    required String fallback,
+  }) {
     final statusCode = response.statusCode ?? 500;
     if (statusCode >= 200 && statusCode < 300) return;
 
     String message = fallback;
+    String category = 'http_error';
     final data = response.data;
-    if (data is Map && data['message'] is String) {
-      message = data['message'] as String;
+    if (data is Map) {
+      final responseCategory = data['error'];
+      if (responseCategory is String &&
+          RegExp(r'^[A-Za-z0-9_-]{1,80}$').hasMatch(responseCategory)) {
+        category = responseCategory;
+      }
+      if (data['message'] is String) {
+        message = data['message'] as String;
+      } else if (data['error'] is String) {
+        message = data['error'] as String;
+      }
     }
+    debugPrint(
+      '[StudyMate][ERROR] operation=$operation category=$category '
+      'method=${response.requestOptions.method} path=${response.requestOptions.uri.path} '
+      'status=$statusCode requestId=${response.headers.value('x-request-id') ?? 'unavailable'} '
+      'message=${_safeDiagnosticMessage(message)}',
+    );
+    if (kDebugMode) debugPrint(StackTrace.current.toString());
     throw FlashcardsApiException(message, statusCode: statusCode);
   }
+
+  String _safeDiagnosticMessage(String message) => message
+      .replaceAll(
+        RegExp(r'Bearer\s+\S+', caseSensitive: false),
+        'Bearer [REDACTED]',
+      )
+      .replaceAll(
+        RegExp(
+          r'((?:api[_ -]?key|token|password)\s*[:=]\s*)\S+',
+          caseSensitive: false,
+        ),
+        r'$1[REDACTED]',
+      )
+      .replaceAll(
+        RegExp(
+          r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b',
+        ),
+        '[REDACTED_TOKEN]',
+      )
+      .replaceAll(
+        RegExp(
+          r'\b(?:sk-[A-Za-z0-9_-]{12,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]{10,})\b',
+        ),
+        '[REDACTED_KEY]',
+      )
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .substring(0, message.length > 300 ? 300 : message.length);
 }

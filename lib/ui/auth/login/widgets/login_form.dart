@@ -28,6 +28,7 @@ class _LoginFormState extends State<LoginForm> {
   late final TextEditingController _passwordController;
   bool _isLoadingDialogOpen = false;
   bool _isResetPasswordRequest = false;
+  bool _hasNavigatedAfterSignIn = false;
   String? _resetEmail;
 
   @override
@@ -215,11 +216,8 @@ class _LoginFormState extends State<LoginForm> {
               }
 
               if (state is LoginSuccessState) {
-                await AuthFeedback.showSuccess(
-                  context,
-                  message: AppStrings.signInSuccess.tr(),
-                );
-                if (!context.mounted) return;
+                if (_hasNavigatedAfterSignIn || !context.mounted) return;
+                _hasNavigatedAfterSignIn = true;
                 Navigator.of(context).pushReplacementNamed(AppRoutes.home);
               } else if (state is PasswordResetSentState) {
                 await AuthFeedback.showSuccess(

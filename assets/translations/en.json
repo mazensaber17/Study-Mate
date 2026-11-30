@@ -82,7 +82,7 @@
   "lecture_sections": "Lecture sections",
   "generate_flashcards": "Generate Flashcards",
   "generating_flashcards_progress": "Generating flashcards · {percent}%",
-  "flashcards_questions_heading": "Flashcards · {count} questions",
+  "cancel":"Cancel","flashcards_questions_heading": "Flashcards · {count} questions",
   "question_label": "QUESTION {number}",
   "answer_label": "ANSWER {number}",
   "upload_failed": "Upload failed. Please try again."

@@ -14,9 +14,11 @@ class ApiManager {
   Future<Response> getData(
       {required String endPoint,
         Map<String, dynamic>? queryParameters,
-        Map<String, dynamic>? headers}) {
+        Map<String, dynamic>? headers,
+        CancelToken? cancelToken}) {
     return dio.get(ApiConstants.baseUrl + endPoint,
         queryParameters: queryParameters,
+        cancelToken: cancelToken,
         options: Options(headers: headers, validateStatus: (status) => true));
   }
 
@@ -24,10 +26,12 @@ class ApiManager {
       {required String endPoint,
         Map<String, dynamic>? queryParameters,
         Map<String, dynamic>? headers,
+        CancelToken? cancelToken,
         Object? body}) {
     return dio.post(ApiConstants.baseUrl + endPoint,
         queryParameters: queryParameters,
         data: body,
+        cancelToken: cancelToken,
         options: Options(headers: headers, validateStatus: (status) => true));
   }
 

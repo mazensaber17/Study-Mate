@@ -36,6 +36,7 @@ class _AuthFormState extends State<AuthForm> {
   String? _selectedDepartment;
   String? _selectedSemester;
   bool _isLoadingDialogOpen = false;
+  bool _hasNavigatedAfterSignUp = false;
 
   List<DropdownOption<String>> get _yearOptions => [
     DropdownOption(value: '1', label: AppStrings.year1.tr()),
@@ -250,13 +251,17 @@ class _AuthFormState extends State<AuthForm> {
                   }
 
                   if (state is RegistrationSuccessState) {
-                    await AuthFeedback.showSuccess(
-                      context,
-                      message: state.requiresEmailConfirmation
-                          ? 'Account created. Check your email to confirm it, then sign in.'
-                          : AppStrings.signUpSuccess.tr(),
-                    );
-                    if (!context.mounted) return;
+                    if (_hasNavigatedAfterSignUp || !context.mounted) return;
+                    _hasNavigatedAfterSignUp = true;
+                    if (state.requiresEmailConfirmation) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Account created. Check your email to confirm it, then sign in.',
+                          ),
+                        ),
+                      );
+                    }
                     Navigator.of(context).pushReplacementNamed(
                       state.requiresEmailConfirmation
                           ? AppRoutes.login

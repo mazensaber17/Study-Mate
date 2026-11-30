@@ -6,9 +6,14 @@ import '../../../../utils/app_styles.dart';
 import 'lecture_status_card.dart';
 
 class FlashcardsProgressCard extends StatelessWidget {
-  const FlashcardsProgressCard({required this.progress, super.key});
+  const FlashcardsProgressCard({
+    required this.progress,
+    this.onCancel,
+    super.key,
+  });
 
   final double progress;
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +43,18 @@ class FlashcardsProgressCard extends StatelessWidget {
             trackColor: trackColor,
             fillColor: accentColor,
           ),
+          if (onCancel != null) ...[
+            const SizedBox(height: 4),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                onPressed: onCancel,
+                icon: const Icon(Icons.close, size: 16),
+                label: Text('cancel'.tr()),
+                style: TextButton.styleFrom(foregroundColor: accentColor),
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -17,11 +17,7 @@ import 'widgets/lecture_sections_card.dart';
 import 'widgets/lecture_status_card.dart';
 
 class FlashcardsScreen extends StatelessWidget {
-  const FlashcardsScreen({
-    super.key,
-    this.embedded = false,
-    this.viewModel,
-  });
+  const FlashcardsScreen({super.key, this.embedded = false, this.viewModel});
 
   final bool embedded;
   final FlashcardsViewModel? viewModel;
@@ -70,34 +66,53 @@ class _FlashcardsContent extends StatelessWidget {
             Expanded(
               child: BlocBuilder<FlashcardsViewModel, FlashcardsState>(
                 builder: (context, state) {
-                  return ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+                  return Column(
                     children: [
-                      FlashcardsPageHeading(
-                        isCompact: state is FlashcardsReadyState,
-                        onAddLecture: () => _pickAndUploadLecture(context),
-                      ),
-                      const SizedBox(height: 14),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        switchInCurve: Curves.easeOutCubic,
-                        switchOutCurve: Curves.easeInCubic,
-                        transitionBuilder: (child, animation) =>
-                            FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.03),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
+                      if (state is FlashcardsGeneratingState)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                        child: FlashcardsProgressCard(
+                          progress: state.progress,
+                          onCancel: () => context
+                              .read<FlashcardsViewModel>()
+                              .cancelGeneration(),
+                        ),
+                        ),
+                      Expanded(
+                        child: ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                          children: [
+                            FlashcardsPageHeading(
+                              isCompact: state is FlashcardsReadyState,
+                            ),
+                            const SizedBox(height: 14),
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 300),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin: const Offset(0, 0.03),
+                                        end: Offset.zero,
+                                      ).animate(animation),
+                                      child: child,
+                                    ),
+                                  ),
+                              child: KeyedSubtree(
+                                key: ValueKey(state.runtimeType),
+                                child: _buildStateBody(context, state),
                               ),
                             ),
-                        child: KeyedSubtree(
-                          key: ValueKey(state.runtimeType),
-                          child: _buildStateBody(context, state),
+                          ],
                         ),
                       ),
+                      if (state is FlashcardsSectionsReadyState)
+                        _GenerateFlashcardsActionBar(
+                          onPressed: () => _onGenerateFlashcards(context),
+                        ),
                     ],
                   );
                 },
@@ -115,8 +130,6 @@ class _FlashcardsContent extends StatelessWidget {
     final mutedColor = isDark
         ? AppColors.secondaryTextDark
         : AppColors.secondaryTextLight;
-    final accentColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final onAccentColor = isDark ? AppColors.textLight : Colors.white;
 
     if (state is FlashcardsEmptyState) {
       return Column(
@@ -165,23 +178,6 @@ class _FlashcardsContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           LectureSectionsCard(sections: state.sections),
-          const SizedBox(height: 16),
-          Material(
-            color: accentColor,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              onTap: () => _onGenerateFlashcards(context),
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                height: 46,
-                alignment: Alignment.center,
-                child: Text(
-                  'generate_flashcards'.tr(),
-                  style: AppStyles.button(color: onAccentColor, fontSize: 14.5),
-                ),
-              ),
-            ),
-          ),
         ],
       );
     }
@@ -198,8 +194,6 @@ class _FlashcardsContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           LectureSectionsCard(sections: state.sections),
-          const SizedBox(height: 16),
-          FlashcardsProgressCard(progress: state.progress),
         ],
       );
     }
@@ -277,5 +271,48 @@ class _FlashcardsContent extends StatelessWidget {
   void _onGenerateFlashcards(BuildContext context) {
     final language = context.locale.languageCode;
     context.read<FlashcardsViewModel>().generateFlashcards(language: language);
+  }
+}
+
+class _GenerateFlashcardsActionBar extends StatelessWidget {
+  const _GenerateFlashcardsActionBar({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor = isDark
+        ? AppColors.surfaceDark
+        : AppColors.cardLight;
+    final accentColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
+    final onAccentColor = isDark ? AppColors.textLight : Colors.white;
+    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        border: Border(top: BorderSide(color: borderColor)),
+      ),
+      child: Material(
+        color: accentColor,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            height: 46,
+            child: Center(
+              child: Text(
+                'generate_flashcards'.tr(),
+                style: AppStyles.button(color: onAccentColor, fontSize: 14.5),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

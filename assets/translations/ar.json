@@ -82,7 +82,7 @@
   "lecture_sections": "أقسام المحاضرة",
   "generate_flashcards": "إنشاء البطاقات التعليمية",
   "generating_flashcards_progress": "جارٍ إنشاء البطاقات · {percent}%",
-  "flashcards_questions_heading": "البطاقات · {count} أسئلة",
+  "cancel":"إلغاء","flashcards_questions_heading": "البطاقات · {count} أسئلة",
   "question_label": "السؤال {number}",
   "answer_label": "الإجابة {number}",
   "upload_failed": "تعذّر الرفع. حاول مرة أخرى."
