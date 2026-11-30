@@ -11,6 +11,7 @@ import '../../utils/app_styles.dart';
 import '../../utils/assets_manager.dart';
 import '../../utils/local_storage.dart';
 import '../app_routes.dart';
+// SplashScreen
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
