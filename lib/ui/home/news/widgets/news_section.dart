@@ -6,11 +6,7 @@ import '../../../../utils/app_colors.dart';
 import '../../../../utils/app_styles.dart';
 
 class NewsSection extends StatelessWidget {
-  const NewsSection({
-    required this.items,
-    this.title,
-    super.key,
-  });
+  const NewsSection({required this.items, this.title, super.key});
 
   final String? title;
   final List<NewsItem> items;
@@ -25,23 +21,16 @@ class NewsSection extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         for (var index = 0; index < items.length; index++) ...[
-          _AnimatedNewsEntry(
-            index: index,
-            child: items[index],
-          ),
+          _AnimatedNewsEntry(index: index, child: items[index]),
           if (index < items.length - 1) const SizedBox(height: 12),
         ],
       ],
     );
   }
-
 }
 
 class _AnimatedNewsEntry extends StatefulWidget {
-  const _AnimatedNewsEntry({
-    required this.index,
-    required this.child,
-  });
+  const _AnimatedNewsEntry({required this.index, required this.child});
 
   final int index;
   final Widget child;
@@ -102,6 +91,7 @@ class NewsItem extends StatelessWidget {
     this.snippet,
     this.highlighted = false,
     this.compact = false,
+    this.onTap,
     super.key,
   });
 
@@ -110,6 +100,7 @@ class NewsItem extends StatelessWidget {
   final String? snippet;
   final bool highlighted;
   final bool compact;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -122,47 +113,60 @@ class NewsItem extends StatelessWidget {
         ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
         : (isDark ? AppColors.borderDark : AppColors.borderLight);
 
-    return Container(
-      constraints: BoxConstraints(minHeight: compact ? 66 : 82),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.surfaceDark : AppColors.cardLight,
-        border: Border.all(
-          color: borderColor,
-          width: highlighted ? 1.3 : 1,
+    final borderRadius = BorderRadius.circular(12);
+
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.surfaceDark : AppColors.cardLight,
+          border: Border.all(color: borderColor, width: highlighted ? 1.3 : 1),
+          borderRadius: borderRadius,
         ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            maxLines: compact ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppStyles.bodyText(
-              color: titleColor,
-              fontSize: compact ? 13 : 14,
-            ).copyWith(fontWeight: FontWeight.w600),
-          ),
-          if (snippet != null && snippet!.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(
-              snippet!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppStyles.bodyText(
-                color: metadataColor,
-                fontSize: 12,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: borderRadius,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: compact ? 66 : 82),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: compact ? 1 : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppStyles.bodyText(
+                      color: titleColor,
+                      fontSize: compact ? 13 : 14,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  if (snippet != null && snippet!.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      snippet!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppStyles.bodyText(
+                        color: metadataColor,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 7),
+                  Text(
+                    metadata,
+                    style: AppStyles.bodyText(
+                      color: metadataColor,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-          const SizedBox(height: 7),
-          Text(
-            metadata,
-            style: AppStyles.bodyText(color: metadataColor, fontSize: 11),
           ),
-        ],
+        ),
       ),
     );
   }

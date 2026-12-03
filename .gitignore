@@ -49,8 +49,10 @@ app.*.map.json
 
 # Ignore Backend folder
 /Backend/
+/Admin 4.7/
 
 studyMate-investigation*
 StudyMate-Arabic-PowerPoint-Report-2026-11-28*
 flashcard-investigation*
 copilot-changes-backup*
+

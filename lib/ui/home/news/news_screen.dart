@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../api/api_manager.dart';
 import '../../../model/news_model.dart';
@@ -72,9 +73,9 @@ class _NewsContent extends StatelessWidget {
                     }
                     return _NewsList(
                       news: state.news,
-                      onRefresh: () => context
-                          .read<NewsViewModel>()
-                          .fetchNews(forceRefresh: true),
+                      onRefresh: () => context.read<NewsViewModel>().fetchNews(
+                        forceRefresh: true,
+                      ),
                     );
                   }
                   return const EmptyState(message: 'No news available');
@@ -95,10 +96,7 @@ class _NewsContent extends StatelessWidget {
 }
 
 class _NewsList extends StatelessWidget {
-  const _NewsList({
-    required this.news,
-    required this.onRefresh,
-  });
+  const _NewsList({required this.news, required this.onRefresh});
 
   final List<NewsModel> news;
   final Future<void> Function() onRefresh;
@@ -123,6 +121,7 @@ class _NewsList extends StatelessWidget {
                     title: item.title,
                     metadata: _formatDate(item.publishedAt),
                     snippet: item.snippet,
+                    onTap: () => _openNewsSource(context, item.url),
                   ),
                 )
                 .toList(),
@@ -135,5 +134,38 @@ class _NewsList extends StatelessWidget {
   String _formatDate(DateTime? date) {
     if (date == null) return 'Date unavailable';
     return '${date.day}/${date.month}/${date.year}';
+  }
+
+  Future<void> _openNewsSource(BuildContext context, String rawUrl) async {
+    final url = rawUrl.trim();
+    final uri = Uri.tryParse(url);
+    if (url.isEmpty ||
+        uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'http' && uri.scheme != 'https')) {
+      _showLinkError(context, 'This news item has no valid source link.');
+      return;
+    }
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        _showLinkError(context, 'Unable to open this news link.');
+      }
+    } on Exception {
+      if (context.mounted) {
+        _showLinkError(context, 'Unable to open this news link.');
+      }
+    }
+  }
+
+  void _showLinkError(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }
